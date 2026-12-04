@@ -99,15 +99,17 @@ There, also hidden:
 - **A known prefix:** `sk-ant-`, `sk-or-`, `sk-` (16 or more characters after it), `AIza`, `xai-`,
   GitHub's `ghp_` `gho_` `ghs_` `ghu_` `ghr_` and `github_pat_`, AWS's `AKIA` and `ASIA`, a JWT, and
   AgentBus's `abe_` `abq_` `abr_` `abs_` `abt_` `abm_`.
-- **A value after a label** and `:` or `=`: `api_key`, `access_key`, `secret_key` and
-  `private_key` (with `_`, `-` or nothing between the words), `secret`, `password`, `cookie` and
-  `credential` (each also plural), and `token`, `passwd` and `authorization`. The label may be
-  quoted. The value is a quoted run, or 4 or more characters up to white space, a quote, a comma or
+- **A value after a label** and `:` or `=`: `api_key`, `access_key`, `secret_key`,
+  `private_key` and `account_key` (with `_`, `-` or nothing between the words), `secret`,
+  `password`, `cookie` and `credential` (each also plural), and `token`, `passwd` and
+  `authorization`. The label may be quoted. The value is a quoted run, or 4 or more characters up to white space, a quote, a comma or
   a bracket. After `Authorization:`, a `Bearer` or `Basic` is part of the label.
 - **A value after a flag:** `--api-key`, `--access-key`, `--secret`, `--secret-key`,
-  `--private-key`, `--token`, `--password`, `--passwd`, with one dash or two.
+  `--private-key`, `--account-key`, `--token`, `--password`, `--passwd`, with one dash or two.
 - **The word after `Bearer` or `Basic`**, unless it is an ordinary word under 16 letters.
 - **The password in a URL**, as in `scheme://user:password@host`.
+- **A SAS URL's signature:** the value of `sig` in a query string, as in
+  `https://acct.blob.core.windows.net/c?sv=2022&sig=...&se=...`, where Azure puts it.
 
 Anything else is left as it is, so ids, hashes, commit ids, blockchain addresses and transaction
 signatures pass unchanged, in error text too.

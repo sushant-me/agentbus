@@ -287,6 +287,11 @@ Keys work as before. The Settings tab Subscriptions is now Keys. A machine joins
   use up its tree. A delivery past a cap is not made; `delivery.refused` in its session says why.
 
 ### Fixed
+- **An Azure storage account key in error text is hidden.** A connection string's
+  `AccountKey=...` names a secret, but the redactor did not know the name, so an agent that failed
+  on one printed it into its turn's `error_tail` as it was. `AccountKey` is now hidden after a
+  label or a `--account-key` flag with the other key names, and a SAS URL's `sig` query value
+  is hidden with it.
 - A vendor's refusal can quote the key it was sent. AgentBus now hides known keys in the error
   text and other vendor and tool text it writes to its record and kept request bodies. SECURITY.md,
   "How keys are hidden in the record", lists the exact rules. Reported privately by umar418.

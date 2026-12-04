@@ -77,15 +77,19 @@ var (
 	// After Authorization, a Bearer or Basic is part of the name, so the
 	// token after it is hidden whatever its letters. "token" takes no plural:
 	// max_tokens=4096 is a count.
-	named = regexp.MustCompile(`(?i)((?:api[_-]?keys?|access[_-]?keys?|secret(?:[_-]?key)?s?|private[_-]?keys?|token|passwords?|passwd|authorization|cookies?|credentials?)\\?["']?[ \t]*[:=]\s*(?:(?:bearer|basic)[ \t]+)?)` + value)
+	named = regexp.MustCompile(`(?i)((?:api[_-]?keys?|access[_-]?keys?|secret(?:[_-]?key)?s?|private[_-]?keys?|account[_-]?keys?|token|passwords?|passwd|authorization|cookies?|credentials?)\\?["']?[ \t]*[:=]\s*(?:(?:bearer|basic)[ \t]+)?)` + value)
 	// The value after a flag that names a secret: --password x, -token "x y".
 	// A flag starts a word: the -api-key of x-api-key is no flag.
-	flag = regexp.MustCompile(`(?i)(?:^|\s)(--?(?:api[_-]?key|access[_-]?key|secret(?:[_-]?key)?|private[_-]?key|token|password|passwd)[ \t]+)` + value)
+	flag = regexp.MustCompile(`(?i)(?:^|\s)(--?(?:api[_-]?key|access[_-]?key|secret(?:[_-]?key)?|private[_-]?key|account[_-]?key|token|password|passwd)[ \t]+)` + value)
 	// The password in a URL: scheme://user:password@host, the user name
 	// possibly empty (redis://:password@host), up to the last @ before the
 	// host, as Go's url.Parse splits it. A / ? or # ends the part before the
 	// host, so an @ in a path, query or fragment is not taken for it.
 	inURL = regexp.MustCompile(`(://[^\s/:@?#]*:)[^\s/?#]+@`)
+	// A SAS URL's signature: the value of sig in a query string, where Azure
+	// puts it. "sig" alone is too short to hide wherever it appears; the ?
+	// or & before it makes it a query parameter.
+	sasSig = regexp.MustCompile(`(?i)([?&]sig=)[^&\s"'<>` + "`" + `]+`)
 	// The word after Bearer or Basic: hidden unless it is an ordinary word
 	// (isWord) shorter than 16 letters, as in "Basic authentication".
 	scheme = regexp.MustCompile(`(?i)\b(bearer|basic)[ \t]+([A-Za-z0-9._~+/=-]{8,})`)
@@ -128,6 +132,9 @@ func String(s string, known ...string) string {
 	}
 	for _, m := range inURL.FindAllStringSubmatchIndex(s, -1) {
 		sp.add(m[3], m[1]-1) // after "://user:", before the "@"
+	}
+	for _, m := range sasSig.FindAllStringSubmatchIndex(s, -1) {
+		sp.add(m[3], m[1]) // after "?sig=", to the next parameter
 	}
 	valueSpans(named, s, sp.add)
 	valueSpans(flag, s, sp.add)

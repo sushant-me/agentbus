@@ -66,6 +66,12 @@ func TestHidesEachShape(t *testing.T) {
 		{"a JWT with line breaks in its JSON", "refused ewogICJhbGciOiAibm9uZSIKfQ.ewogICJzdWIiOiAieCIKfQ. now", "ewogICJzdWIiOiAieCIKfQ", " now"},
 		{"a key after x-api-key, a semicolon after it", "invalid x-api-key sk-ant-api03-FAKEfake0123456789; you sent", "FAKEfake0123456789", "invalid x-api-key [hidden]; you sent"},
 		{"api-key header", "api-key=FAKEazure0123 rejected", "FAKEazure0123", " rejected"},
+		{"an Azure storage account key", "DefaultEndpointsProtocol=https;AccountName=acct;AccountKey=FAKEaccountkey0123==;EndpointSuffix=core.windows.net",
+			"FAKEaccountkey0123", "AccountName=acct;AccountKey="},
+		{"an Azure account key in JSON", `{"AccountKey":"FAKEaccountkey0123"}`, "FAKEaccountkey0123", `{"AccountKey":"`},
+		{"an account-key flag", "run --account-key FAKEaccountkey0123 end", "FAKEaccountkey0123", " end"},
+		{"a SAS URL", "GET https://acct.blob.core.windows.net/c?sv=2022&sig=FAKEsas0123456789%3D&se=2026 refused", "FAKEsas0123456789", "&se=2026 refused"},
+		{"a SAS URL in JSON", `{"url":"https://acct.blob.core.windows.net/c?sv=2022&sig=FAKEsas0123456789"}`, "FAKEsas0123456789", `&sig=`},
 	} {
 		got := String(c.in)
 		if strings.Contains(got, c.key) || !strings.Contains(got, Marker) || !strings.Contains(got, c.keep) {
@@ -82,6 +88,8 @@ func TestHidesEachShape(t *testing.T) {
 func TestOrdinaryTextPassesUnchanged(t *testing.T) {
 	for _, s := range []string{
 		"Error: the token expired",
+		"AccountName=acct1234 is the storage account's name, not a key",
+		"the signal=shutdown changed, and ?signal=1 is a query too",
 		"Basic authentication failed for this user",
 		"request failed with status 401: invalid x-api-key",
 		"Your credit balance is too low to access the Anthropic API.",
